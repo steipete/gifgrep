@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.4.8 - Unreleased
+
 ## 0.4.7 - 2026-12-21
 
 **Highlights:** Search skips unused thumbnail downloads in ANSI terminals. Release binaries include Go security fixes for HTTP and JSON handling.
