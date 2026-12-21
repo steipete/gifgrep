@@ -22,6 +22,8 @@ func gifSize(raw []byte) (w, h int) {
 	return w, h
 }
 
+func fetchGIF(url string) ([]byte, error) { return imageinput.Fetch(url, 15*time.Second) }
+
 func loadSelectedImage(state *appState) {
 	if state.cache == nil {
 		state.cache = map[string]*gifCacheEntry{}
@@ -33,13 +35,9 @@ func loadSelectedImage(state *appState) {
 	}
 	item := state.results[state.selected]
 	source := item.PreviewURL
-	localPath, localOK := savedPathForResult(state, item)
+	localPath, localOK := localPathForResult(state, item)
 	if localOK {
 		source = localPath
-	} else if tempPath, ok := tempPathForResult(state, item); ok {
-		source = tempPath
-		localPath = tempPath
-		localOK = true
 	}
 	if source == "" {
 		state.currentAnim = nil

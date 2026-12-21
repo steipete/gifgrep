@@ -26,15 +26,7 @@ func SendAnimation(out *bufio.Writer, id uint32, frames []gifdecode.Frame, cols,
 		return
 	}
 	base := frames[0]
-	sendKittyData(out, kittyData{
-		Action:      "T",
-		ID:          id,
-		Data:        base.PNG,
-		Cols:        cols,
-		Rows:        rows,
-		PlacementID: 1,
-		NoCursor:    true,
-	})
+	SendFrame(out, id, base, cols, rows)
 	for i := 1; i < len(frames); i++ {
 		frame := frames[i]
 		sendKittyData(out, kittyData{

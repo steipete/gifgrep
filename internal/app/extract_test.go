@@ -8,7 +8,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/steipete/gifgrep/internal/model"
 	"github.com/steipete/gifgrep/internal/testutil"
 )
 
@@ -57,14 +56,8 @@ func TestRunExtractContactSheet(t *testing.T) {
 	}
 	outPath := filepath.Join(t.TempDir(), "out.png")
 
-	opts := model.Options{
-		GifInput:      inPath,
-		StillsCount:   2,
-		StillsCols:    2,
-		StillsPadding: 1,
-		OutPath:       outPath,
-	}
-	if err := runExtract(opts); err != nil {
+	cmd := SheetCmd{GIF: inPath, Frames: 2, Cols: 2, Padding: 1, Output: outPath}
+	if err := cmd.Run(nil, &CLI{}); err != nil {
 		t.Fatalf("runExtract failed: %v", err)
 	}
 	out, err := os.ReadFile(outPath)
@@ -88,13 +81,8 @@ func TestRunExtractStill(t *testing.T) {
 	}
 	outPath := filepath.Join(t.TempDir(), "still.png")
 
-	opts := model.Options{
-		GifInput: inPath,
-		StillSet: true,
-		StillAt:  60 * time.Millisecond,
-		OutPath:  outPath,
-	}
-	if err := runExtract(opts); err != nil {
+	cmd := StillCmd{GIF: inPath, At: DurationValue(60 * time.Millisecond), Output: outPath}
+	if err := cmd.Run(nil, &CLI{}); err != nil {
 		t.Fatalf("runExtract failed: %v", err)
 	}
 	out, err := os.ReadFile(outPath)

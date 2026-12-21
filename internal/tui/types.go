@@ -72,12 +72,7 @@ type appState struct {
 		cols int
 		rows int
 	}
-	itermLast struct {
-		row  int
-		col  int
-		cols int
-		rows int
-	}
+	itermLast             itermRect
 	previewNeedsSend      bool
 	previewDirty          bool
 	nextImageID           uint32

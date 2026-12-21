@@ -51,13 +51,4 @@ func (o Options) withDefaults() Options {
 	return o
 }
 
-func DefaultOptions() Options {
-	return Options{
-		MaxFrames:    defaultMaxFrames,
-		MaxPixels:    defaultMaxPixels,
-		MaxBytes:     defaultMaxBytes,
-		DefaultDelay: defaultDelay,
-		MinDelay:     minDelay,
-		MaxDelay:     maxDelay,
-	}
-}
+func DefaultOptions() Options { return Options{}.withDefaults() }

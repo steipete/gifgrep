@@ -118,7 +118,7 @@ func TestDrawPreviewItermClearsOldRectOnResend(t *testing.T) {
 	var buf bytes.Buffer
 	out := bufio.NewWriter(&buf)
 
-	drawPreview(state, out, 20, 8, 2, 2) // first send (no clear)
+	drawPreview(state, out, 20, 8, 2, 2)
 	if clears != 1 {
 		t.Fatalf("expected 1 clear on first send, got %d", clears)
 	}
@@ -198,7 +198,7 @@ func TestDrawPreviewItermClearsNewRectOnExpand(t *testing.T) {
 	var buf bytes.Buffer
 	out := bufio.NewWriter(&buf)
 
-	drawPreview(state, out, 10, 4, 2, 2) // first send (no clear)
+	drawPreview(state, out, 10, 4, 2, 2)
 	state.previewDirty = true
 	drawPreview(state, out, 20, 8, 2, 2) // expand -> should clear old + new rect
 	if clears != 3 {
@@ -361,7 +361,7 @@ func TestDrawHintsDoesNotColorWords(t *testing.T) {
 	state := &appState{
 		useColor: true,
 	}
-	layout := layout{rows: 10, cols: 120, hintsRow: 10, listCol: 1, listWidth: 120}
+	layout := layout{cols: 120, hintsRow: 10, listCol: 1, listWidth: 120}
 
 	var buf bytes.Buffer
 	out := bufio.NewWriter(&buf)

@@ -300,7 +300,7 @@ gifgrep search &lt;query&gt; ... [flags]</code></pre>
 <ul>
 <li>TTY only — pipes never receive image bytes.</li>
 <li>Kitty and Sixel show the first decoded frame. iTerm2 receives the original image bytes and can animate GIF thumbnails.</li>
-<li><code>auto</code> enables thumbs only when the terminal is detected as supporting inline images.</li>
+<li><code>auto</code> enables thumbnails on supported terminals. With <code>GIFGREP_INLINE=ansi</code>, the CLI skips thumbnail requests even with <code>--thumbs always</code>. ANSI previews are available in the TUI.</li>
 </ul>
 <h2 id="downloading"><a class="anchor" href="#downloading" aria-label="Anchor link">#</a>Downloading</h2>
 <pre><code class="language-bash"><span class="hl-cmd">gifgrep</span> cats <span class="hl-f">--download</span> <span class="hl-f">--max</span> <span class="hl-n">3</span>

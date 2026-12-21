@@ -193,8 +193,8 @@ func handleBrowseInput(state *appState, ev inputEvent, out *bufio.Writer) bool {
 			downloadSelected(state, out, state.opts.Reveal)
 			return false
 		case 'f':
-			return handleRevealSelected(state, out)
-		default:
+			handleRevealSelected(state, out)
+			return false
 		}
 		if ev.ch >= 0x20 {
 			state.mode = modeQuery

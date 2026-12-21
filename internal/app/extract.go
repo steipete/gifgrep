@@ -2,91 +2,72 @@ package app
 
 import (
 	"errors"
-	"fmt"
 	"math"
-	"net/http"
 	"net/url"
 	"os"
 	"strings"
 	"time"
 
+	"github.com/alecthomas/kong"
 	"github.com/steipete/gifgrep/gifdecode"
 	"github.com/steipete/gifgrep/internal/imageinput"
-	"github.com/steipete/gifgrep/internal/model"
+	"github.com/steipete/gifgrep/internal/reveal"
 	"github.com/steipete/gifgrep/internal/stills"
 )
 
-func runExtract(opts model.Options) error {
-	if opts.GifInput == "" {
+func (c *StillCmd) Run(_ *kong.Context, cli *CLI) error {
+	if c.GIF == "" {
 		return errors.New("missing GIF input")
 	}
-	if opts.StillSet {
-		if opts.StillsCount > 0 {
-			return errors.New("use still or sheet, not both")
-		}
-	} else {
-		if opts.StillsCount < 1 {
-			return errors.New("bad args: --frames must be >= 1")
-		}
-		if opts.StillsCols < 0 {
-			return errors.New("bad args: --cols must be >= 0")
-		}
-		if opts.StillsPadding < 0 {
-			return errors.New("bad args: --padding must be >= 0")
-		}
-	}
-
-	data, err := readInput(opts.GifInput)
+	decoded, err := decodeInput(c.GIF)
 	if err != nil {
 		return err
 	}
-	decodeOpts := gifdecode.DefaultOptions()
-	decodeOpts.MaxFrames = -1
-	// Extraction follows source timestamps, not the preview playback delay cap.
-	decodeOpts.MaxDelay = time.Duration(math.MaxInt64)
-	decoded, err := gifdecode.Decode(data, decodeOpts)
+	frame, _, err := stills.FrameAtPNG(decoded, time.Duration(c.At))
 	if err != nil {
 		return err
 	}
-
-	var output []byte
-	if opts.StillSet {
-		pngData, _, err := stills.FrameAtPNG(decoded, opts.StillAt)
-		if err != nil {
-			return err
-		}
-		output = pngData
-	} else {
-		pngData, err := stills.ContactSheet(decoded, stills.SheetOptions{
-			Count:   opts.StillsCount,
-			Columns: opts.StillsCols,
-			Padding: opts.StillsPadding,
-		})
-		if err != nil {
-			return err
-		}
-		output = pngData
-	}
-
-	outPath := resolveExtractOutPath(opts)
-	return writeOutput(outPath, output)
+	return writeOutput(c.Output, "still.png", frame, cli.Globals.Reveal)
 }
 
-func resolveExtractOutPath(opts model.Options) string {
-	outPath := opts.OutPath
-	if outPath == "" {
-		if opts.StillSet {
-			outPath = "still.png"
-		} else {
-			outPath = "sheet.png"
-		}
+func (c *SheetCmd) Run(_ *kong.Context, cli *CLI) error {
+	if c.GIF == "" {
+		return errors.New("missing GIF input")
 	}
-	return outPath
+	if c.Frames < 1 {
+		return errors.New("bad args: --frames must be >= 1")
+	}
+	if c.Cols < 0 {
+		return errors.New("bad args: --cols must be >= 0")
+	}
+	if c.Padding < 0 {
+		return errors.New("bad args: --padding must be >= 0")
+	}
+	decoded, err := decodeInput(c.GIF)
+	if err != nil {
+		return err
+	}
+	sheet, err := stills.ContactSheet(decoded, stills.SheetOptions{
+		Count: c.Frames, Columns: c.Cols, Padding: c.Padding,
+	})
+	if err != nil {
+		return err
+	}
+	return writeOutput(c.Output, "sheet.png", sheet, cli.Globals.Reveal)
+}
+
+func decodeInput(input string) (*gifdecode.Frames, error) {
+	data, err := readInput(input)
+	if err != nil {
+		return nil, err
+	}
+	// Extraction follows the full source timeline, without preview caps.
+	return gifdecode.Decode(data, gifdecode.Options{MaxFrames: -1, MaxDelay: time.Duration(math.MaxInt64)})
 }
 
 func readInput(input string) ([]byte, error) {
 	if strings.HasPrefix(input, "http://") || strings.HasPrefix(input, "https://") {
-		return fetchURL(input)
+		return imageinput.Fetch(input, 20*time.Second)
 	}
 	if strings.HasPrefix(input, "file://") {
 		parsed, err := url.Parse(input)
@@ -98,30 +79,19 @@ func readInput(input string) ([]byte, error) {
 	return imageinput.ReadFile(input)
 }
 
-func fetchURL(rawURL string) ([]byte, error) {
-	client := &http.Client{Timeout: 20 * time.Second}
-	req, err := http.NewRequest(http.MethodGet, rawURL, nil)
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("User-Agent", "gifgrep")
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer func() {
-		_ = resp.Body.Close()
-	}()
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, fmt.Errorf("http %d", resp.StatusCode)
-	}
-	return imageinput.Read(resp.Body)
-}
-
-func writeOutput(path string, data []byte) error {
+func writeOutput(path, fallback string, data []byte, show bool) error {
 	if path == "-" {
 		_, err := os.Stdout.Write(data)
 		return err
 	}
-	return os.WriteFile(path, data, 0o644)
+	if path == "" {
+		path = fallback
+	}
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		return err
+	}
+	if show {
+		return reveal.Reveal(path)
+	}
+	return nil
 }

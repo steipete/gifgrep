@@ -9,7 +9,6 @@ import (
 
 	"github.com/alecthomas/kong"
 	"github.com/steipete/gifgrep/internal/model"
-	"golang.org/x/term"
 )
 
 func helpPrinter(options kong.HelpOptions, ctx *kong.Context) error {
@@ -159,11 +158,7 @@ func helpWantsColor(ctx *kong.Context) bool {
 		}
 	}
 
-	f, ok := ctx.Stdout.(*os.File)
-	if !ok {
-		return false
-	}
-	return term.IsTerminal(int(f.Fd()))
+	return isTerminalWriter(ctx.Stdout)
 }
 
 func helpExtras(ctx *kong.Context) []string {

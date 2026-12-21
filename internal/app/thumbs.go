@@ -2,13 +2,16 @@ package app
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/binary"
 	"fmt"
 	"io"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/steipete/gifgrep/gifdecode"
+	"github.com/steipete/gifgrep/internal/imageinput"
 	"github.com/steipete/gifgrep/internal/iterm"
 	"github.com/steipete/gifgrep/internal/kitty"
 	"github.com/steipete/gifgrep/internal/model"
@@ -17,16 +20,8 @@ import (
 	"github.com/steipete/gifgrep/internal/termtext"
 )
 
-type thumbsMode string
-
-const (
-	thumbsAuto   thumbsMode = "auto"
-	thumbsAlways thumbsMode = "always"
-	thumbsNever  thumbsMode = "never"
-)
-
 var (
-	fetchThumb  = fetchURL
+	fetchThumb  = func(url string) ([]byte, error) { return imageinput.Fetch(url, 20*time.Second) }
 	decodeThumb = func(data []byte) (*gifdecode.Frames, error) {
 		decodeOpts := gifdecode.DefaultOptions()
 		decodeOpts.MaxFrames = 1
@@ -47,28 +42,16 @@ var (
 	sendThumbSixel = sixel.SendFrame
 )
 
-func resolveThumbsMode(opts model.Options) thumbsMode {
-	m := thumbsMode(strings.ToLower(strings.TrimSpace(opts.Thumbs)))
-	if m == "" {
-		return thumbsAuto
-	}
-	return m
-}
-
 func thumbsProtocol(opts model.Options, stdout io.Writer, format outputFormat) termcaps.InlineProtocol {
-	if format != formatPlain {
+	if format != formatPlain || !isTerminalWriter(stdout) || strings.EqualFold(strings.TrimSpace(opts.Thumbs), "never") {
 		return termcaps.InlineNone
 	}
-	if !isTerminalWriter(stdout) {
+	protocol := termcaps.DetectInlineRobust(os.Getenv)
+	// ANSI frame rendering is TUI-only.
+	if protocol == termcaps.InlineANSI {
 		return termcaps.InlineNone
 	}
-	switch resolveThumbsMode(opts) {
-	case thumbsNever:
-		return termcaps.InlineNone
-	case thumbsAuto, thumbsAlways:
-		return termcaps.DetectInlineRobust(os.Getenv)
-	}
-	return termcaps.DetectInlineRobust(os.Getenv)
+	return protocol
 }
 
 func renderPlain(
@@ -119,7 +102,13 @@ func renderThumbBlock(out *bufio.Writer, thumbs termcaps.InlineProtocol, id uint
 	if err != nil {
 		return err
 	}
-	cols, rows := thumbBlockSize(thumbs, data, res)
+	const cols = 16
+	rows := 8
+	if thumbs != termcaps.InlineIterm {
+		if w, h := thumbDims(data, res); w > 0 && h > 0 {
+			rows = min(10, max(3, int(cols*0.5*float64(h)/float64(w))))
+		}
+	}
 
 	data, err = prepareThumbData(thumbs, data, src, res)
 	if err != nil {
@@ -134,16 +123,6 @@ func renderThumbBlock(out *bufio.Writer, thumbs termcaps.InlineProtocol, id uint
 	titleLine, urlLines := thumbTextLines(nPrefix, title, url, rows, textWidth)
 	writeThumbTextBlock(out, thumbs, rows, indentCols, titleLine, urlLines, useColor)
 	return nil
-}
-
-func clampInt(minVal, maxVal, v int) int {
-	if v < minVal {
-		return minVal
-	}
-	if v > maxVal {
-		return maxVal
-	}
-	return v
 }
 
 func thumbInlineName(data []byte) string {
@@ -191,11 +170,7 @@ func isGIFData(data []byte) bool {
 }
 
 func isPNGData(data []byte) bool {
-	if len(data) < 8 {
-		return false
-	}
-	return data[0] == 0x89 && data[1] == 0x50 && data[2] == 0x4e && data[3] == 0x47 &&
-		data[4] == 0x0d && data[5] == 0x0a && data[6] == 0x1a && data[7] == 0x0a
+	return bytes.HasPrefix(data, []byte("\x89PNG\r\n\x1a\n"))
 }
 
 func isJPEGData(data []byte) bool {
@@ -216,17 +191,6 @@ func fetchThumbForResult(res model.Result) ([]byte, string, error) {
 		return nil, "", err
 	}
 	return data, src, nil
-}
-
-func thumbBlockSize(thumbs termcaps.InlineProtocol, data []byte, res model.Result) (int, int) {
-	cols := 16
-	rows := 8
-	if w, h := thumbDims(data, res); w > 0 && h > 0 {
-		if thumbs != termcaps.InlineIterm {
-			rows = clampInt(3, 10, int(float64(cols)*0.5*float64(h)/float64(w)))
-		}
-	}
-	return cols, rows
 }
 
 func prepareThumbData(thumbs termcaps.InlineProtocol, data []byte, src string, res model.Result) ([]byte, error) {

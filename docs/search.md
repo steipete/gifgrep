@@ -64,7 +64,7 @@ gifgrep --source giphy "office handshake" # force GIPHY
 
 - TTY only — pipes never receive image bytes.
 - Kitty and Sixel show the first decoded frame. iTerm2 receives the original image bytes and can animate GIF thumbnails.
-- `auto` enables thumbs only when the terminal is detected as supporting inline images.
+- `auto` enables thumbnails on supported terminals. With `GIFGREP_INLINE=ansi`, the CLI skips thumbnail requests even with `--thumbs always`. ANSI previews are available in the TUI.
 
 ## Downloading
 

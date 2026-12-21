@@ -15,26 +15,17 @@ var (
 )
 
 func downloadSelected(state *appState, out *bufio.Writer, revealAfter bool) string {
-	if state.selected < 0 || state.selected >= len(state.results) {
-		flashHeader(state, "No selection")
-		state.renderDirty = true
-		return ""
-	}
-	item := state.results[state.selected]
-	if item.URL == "" {
-		flashHeader(state, "No URL")
-		state.renderDirty = true
+	item, ok := selectedResult(state)
+	if !ok {
 		return ""
 	}
 	flashHeader(state, "Downloading…")
-	state.renderDirty = true
 	render(state, out, state.lastRows, state.lastCols)
 	_ = out.Flush()
 
 	filePath, err := downloadToDownloadsFn(item, state.opts.Cache)
 	if err != nil {
 		flashHeader(state, "Download error: "+err.Error())
-		state.renderDirty = true
 		return ""
 	}
 	trackSavedPath(state, item, filePath)
@@ -42,60 +33,63 @@ func downloadSelected(state *appState, out *bufio.Writer, revealAfter bool) stri
 	if revealAfter {
 		if err := revealFn(filePath); err != nil {
 			flashHeader(state, "Saved (reveal failed)")
-			state.renderDirty = true
 			return filePath
 		}
 		flashHeader(state, "Saved (revealed)")
-		state.renderDirty = true
 		return filePath
 	}
 	flashHeader(state, "Saved")
-	state.renderDirty = true
 	return filePath
 }
 
-func handleRevealSelected(state *appState, out *bufio.Writer) bool {
-	if state.selected < 0 || state.selected >= len(state.results) {
-		flashHeader(state, "No selection")
-		state.renderDirty = true
-		return false
+func handleRevealSelected(state *appState, out *bufio.Writer) {
+	item, ok := selectedResult(state)
+	if !ok {
+		return
 	}
-	item := state.results[state.selected]
-	if item.URL == "" {
-		flashHeader(state, "No URL")
-		state.renderDirty = true
-		return false
-	}
-
-	filePath, ok := savedPathForResult(state, item)
+	filePath, ok := existingPath(state.savedPaths, item)
 	if !ok {
 		filePath = downloadSelected(state, out, false)
 	}
 	if filePath == "" {
 		// downloadSelected already set a useful status
-		return false
+		return
 	}
 
 	if err := revealFn(filePath); err != nil {
 		flashHeader(state, "Reveal failed: "+err.Error())
-		state.renderDirty = true
-		return false
+		return
 	}
 	flashHeader(state, "Revealed")
-	state.renderDirty = true
-	return false
 }
 
-func savedPathForResult(state *appState, item model.Result) (string, bool) {
-	if state.savedPaths == nil {
+func selectedResult(state *appState) (model.Result, bool) {
+	if state.selected < 0 || state.selected >= len(state.results) {
+		flashHeader(state, "No selection")
+		return model.Result{}, false
+	}
+	item := state.results[state.selected]
+	if item.URL == "" {
+		flashHeader(state, "No URL")
+		return model.Result{}, false
+	}
+	return item, true
+}
+
+func existingPath(paths map[string]string, item model.Result) (string, bool) {
+	path := paths[resultKey(item)]
+	if path == "" {
 		return "", false
 	}
-	if p, ok := state.savedPaths[resultKey(item)]; ok && p != "" {
-		if _, err := os.Stat(p); err == nil {
-			return p, true
-		}
+	_, err := os.Stat(path)
+	return path, err == nil
+}
+
+func localPathForResult(state *appState, item model.Result) (string, bool) {
+	if path, ok := existingPath(state.savedPaths, item); ok {
+		return path, true
 	}
-	return "", false
+	return existingPath(state.tempPaths, item)
 }
 
 func trackSavedPath(state *appState, item model.Result, path string) {

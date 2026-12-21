@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-func TestSendFrameTruecolorHalfBlocks(t *testing.T) {
+func TestRenderFrameTruecolorHalfBlocks(t *testing.T) {
 	img := image.NewRGBA(image.Rect(0, 0, 1, 2))
 	img.Set(0, 0, color.RGBA{R: 255, A: 255})
 	img.Set(0, 1, color.RGBA{G: 255, A: 255})
@@ -18,11 +18,11 @@ func TestSendFrameTruecolorHalfBlocks(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	var out bytes.Buffer
-	if err := SendFrame(&out, pngBuf.Bytes(), 1, 1); err != nil {
+	data, err := RenderFrame(pngBuf.Bytes(), 1, 1)
+	if err != nil {
 		t.Fatal(err)
 	}
-	text := out.String()
+	text := string(data)
 	if !strings.Contains(text, "\x1b[38;2;255;0;0m") {
 		t.Fatalf("missing foreground truecolor: %q", text)
 	}

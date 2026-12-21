@@ -109,9 +109,5 @@ func shouldUseColor(opts model.Options, w io.Writer) bool {
 	if termEnv == "dumb" || termEnv == "" {
 		return false
 	}
-	f, ok := w.(*os.File)
-	if !ok {
-		return false
-	}
-	return term.IsTerminal(int(f.Fd()))
+	return isTerminalWriter(w)
 }

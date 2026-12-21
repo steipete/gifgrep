@@ -10,8 +10,6 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/steipete/gifgrep/internal/model"
 )
 
 func TestExtractUsesCompleteAnimation(t *testing.T) {
@@ -38,14 +36,13 @@ func TestExtractUsesCompleteAnimation(t *testing.T) {
 	}
 	for _, still := range []bool{true, false} {
 		output := filepath.Join(t.TempDir(), "output.png")
-		opts := model.Options{GifInput: input, OutPath: output, StillSet: still}
+		var err error
 		if still {
-			opts.StillAt = 10 * time.Second
+			err = (&StillCmd{GIF: input, Output: output, At: DurationValue(10 * time.Second)}).Run(nil, &CLI{})
 		} else {
-			opts.StillsCount = 61
-			opts.StillsCols = 61
+			err = (&SheetCmd{GIF: input, Output: output, Frames: 61, Cols: 61}).Run(nil, &CLI{})
 		}
-		if err := runExtract(opts); err != nil {
+		if err != nil {
 			t.Fatal(err)
 		}
 		raw, err := os.ReadFile(output)
@@ -113,12 +110,13 @@ func TestExtractPreservesLongFrameDelays(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			output := filepath.Join(t.TempDir(), "output.png")
-			opts := model.Options{GifInput: input, OutPath: output, StillSet: !tc.sheet, StillAt: tc.at}
+			var err error
 			if tc.sheet {
-				opts.StillsCount = 3
-				opts.StillsCols = 3
+				err = (&SheetCmd{GIF: input, Output: output, Frames: 3, Cols: 3}).Run(nil, &CLI{})
+			} else {
+				err = (&StillCmd{GIF: input, Output: output, At: DurationValue(tc.at)}).Run(nil, &CLI{})
 			}
-			if err := runExtract(opts); err != nil {
+			if err != nil {
 				t.Fatal(err)
 			}
 			raw, err := os.ReadFile(output)

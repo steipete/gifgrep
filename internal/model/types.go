@@ -32,14 +32,6 @@ type Options struct {
 	Number bool
 	Limit  int
 	Source string
-
-	GifInput      string
-	StillAt       time.Duration
-	StillSet      bool
-	StillsCount   int
-	StillsCols    int
-	StillsPadding int
-	OutPath       string
 }
 
 type CacheOptions struct {

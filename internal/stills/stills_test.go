@@ -58,7 +58,7 @@ func TestContactSheetDimensions(t *testing.T) {
 		t.Fatalf("decode failed: %v", err)
 	}
 
-	pngData, err := ContactSheet(decoded, SheetOptions{Count: 2, Columns: 2, Padding: 1, Background: color.Transparent})
+	pngData, err := ContactSheet(decoded, SheetOptions{Count: 2, Columns: 2, Padding: 1})
 	if err != nil {
 		t.Fatalf("ContactSheet failed: %v", err)
 	}

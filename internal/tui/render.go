@@ -25,15 +25,10 @@ func render(state *appState, out *bufio.Writer, rows, cols int) {
 	layout := buildLayout(state, rows, cols)
 	ensureVisible(state, layout.listHeight)
 
-	if state.inline == termcaps.InlineIterm && layout.showRight && shouldSendItermPreview(state, layout) {
+	if shouldSendItermPreview(state, layout) {
 		if shouldHardClearIterm(state, layout) {
 			clearItermScreenFn(out)
-			state.itermLast = struct {
-				row  int
-				col  int
-				cols int
-				rows int
-			}{}
+			state.itermLast = itermRect{}
 		} else {
 			eraseItermContentAreaFn(out, layout)
 		}
@@ -80,7 +75,6 @@ func render(state *appState, out *bufio.Writer, rows, cols int) {
 	drawStatus(out, state, layout)
 	drawSearch(out, state, layout)
 	drawHints(out, state, layout)
-	clearUnused(out, layout)
 }
 
 func drawHeader(out *bufio.Writer, useColor bool, cols int, tagline string) {
@@ -255,15 +249,6 @@ func drawHints(out *bufio.Writer, state *appState, layout layout) {
 	writeLineAt(out, layout.hintsRow, 1, line, layout.cols)
 }
 
-func clearUnused(out *bufio.Writer, layout layout) {
-	for row := 1; row <= layout.rows; row++ {
-		if row == 1 || (row >= layout.contentTop && row <= layout.contentBottom) || row == layout.statusRow || row == layout.searchRow || row == layout.hintsRow {
-			continue
-		}
-		writeLineAt(out, row, 1, "", layout.cols)
-	}
-}
-
 func flashHeader(state *appState, msg string) {
 	if state == nil {
 		return
@@ -272,6 +257,7 @@ func flashHeader(state *appState, msg string) {
 	if msg == "" {
 		return
 	}
+	state.renderDirty = true
 	state.headerFlash = msg
 	state.headerFlashAt = nowFn().Add(3 * time.Second)
 }

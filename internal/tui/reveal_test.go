@@ -45,7 +45,10 @@ func TestRevealSelectedUsesExistingDownload(t *testing.T) {
 	}
 
 	out := bufio.NewWriter(bytes.NewBuffer(nil))
-	_ = handleRevealSelected(state, out)
+	state.query = "cats"
+	if handleBrowseInput(state, inputEvent{kind: keyRune, ch: 'f'}, out) || state.mode != modeBrowse || state.query != "cats" {
+		t.Fatal("reveal must leave the query and browse mode intact")
+	}
 
 	if downloadCalled {
 		t.Fatalf("expected no download")
@@ -96,7 +99,7 @@ func TestRevealSelectedDownloadsWhenMissing(t *testing.T) {
 	}
 
 	out := bufio.NewWriter(bytes.NewBuffer(nil))
-	_ = handleRevealSelected(state, out)
+	handleRevealSelected(state, out)
 
 	if !downloadCalled {
 		t.Fatalf("expected download")

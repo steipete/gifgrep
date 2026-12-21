@@ -56,7 +56,7 @@ For a denser look at the GIF, see [`sheet`](sheet.md).
 
 ```bash
 gifgrep still cat.gif --at 0 -o - | pngquant - > cat-tiny.png
-gifgrep still cat.gif --at 0.5s -o - | imagemagick convert - cat.jpg
+gifgrep still cat.gif --at 0.5s -o - | magick - cat.jpg
 ```
 
 In that mode, all human-facing output stays on stderr.
