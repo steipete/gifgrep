@@ -72,7 +72,7 @@ func TestDownloadGIFToFile(t *testing.T) {
 	t.Cleanup(srv.Close)
 
 	dest := filepath.Join(t.TempDir(), "out.gif")
-	if err := downloadGIFToFile(srv.Client(), srv.URL, dest); err != nil {
+	if err := downloadGIFToFile(srv.URL, dest); err != nil {
 		t.Fatal(err)
 	}
 	b, err := os.ReadFile(dest)

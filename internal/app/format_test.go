@@ -222,3 +222,15 @@ func TestRenderPlainThumbsItermWrapsURLToTerminalWidth(t *testing.T) {
 		t.Fatalf("unexpected second url line: %q", got)
 	}
 }
+
+func TestPlainSkipsThumbnailRequestsForANSI(t *testing.T) {
+	original := isTerminalWriter
+	isTerminalWriter = func(io.Writer) bool { return true }
+	t.Cleanup(func() { isTerminalWriter = original })
+	t.Setenv("GIFGREP_INLINE", "ansi")
+	for _, mode := range []string{"auto", "always"} {
+		if got := thumbsProtocol(model.Options{Thumbs: mode}, io.Discard, formatPlain); got != termcaps.InlineNone {
+			t.Errorf("--thumbs %s would fetch thumbnails for unsupported %s output", mode, got)
+		}
+	}
+}

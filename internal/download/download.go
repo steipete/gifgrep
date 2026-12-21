@@ -1,18 +1,17 @@
 package download
 
 import (
+	"context"
 	"errors"
 	"fmt"
-	"io"
-	"net/http"
 	"net/url"
 	"os"
 	"path"
 	"path/filepath"
 	"strings"
 	"time"
-	"unicode"
 
+	"github.com/steipete/gifgrep/internal/imageinput"
 	"github.com/steipete/gifgrep/internal/model"
 )
 
@@ -43,8 +42,7 @@ func ToDownloads(item model.Result, cache model.CacheOptions) (string, error) {
 		saved = true
 		return finalPath, nil
 	}
-	client := &http.Client{Timeout: 20 * time.Second}
-	if err := downloadGIFToFile(client, item.URL, finalPath); err != nil {
+	if err := downloadGIFToFile(item.URL, finalPath); err != nil {
 		return "", err
 	}
 	saved = true
@@ -80,19 +78,8 @@ func filenameForResult(item model.Result) string {
 	}
 	const maxLen = 80
 	if len(name) > maxLen {
-		base := strings.TrimSuffix(name, filepath.Ext(name))
-		ext := filepath.Ext(name)
-		if len(ext) > 10 {
-			ext = ".gif"
-		}
-		trim := maxLen - len(ext)
-		if trim < 1 {
-			trim = maxLen
-		}
-		if len(base) > trim {
-			base = base[:trim]
-		}
-		name = base + ext
+		// Sanitized names are ASCII and always end in a four-byte GIF extension.
+		name = name[:maxLen-4] + name[len(name)-4:]
 	}
 	return name
 }
@@ -110,28 +97,14 @@ func filenameFromURL(rawURL string) string {
 }
 
 func sanitizeFilename(name string) string {
-	var b strings.Builder
-	for _, r := range name {
-		if r > unicode.MaxASCII {
-			b.WriteRune('_')
-			continue
-		}
+	clean := strings.Map(func(r rune) rune {
 		switch {
-		case r >= 'a' && r <= 'z':
-			b.WriteRune(r)
-		case r >= 'A' && r <= 'Z':
-			b.WriteRune(r)
-		case r >= '0' && r <= '9':
-			b.WriteRune(r)
-		case r == '.' || r == '-' || r == '_':
-			b.WriteRune(r)
-		case r == ' ':
-			b.WriteRune('_')
-		default:
-			b.WriteRune('_')
+		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9', r == '.', r == '-', r == '_':
+			return r
 		}
-	}
-	out := strings.Trim(b.String(), "._-")
+		return '_'
+	}, name)
+	out := strings.Trim(clean, "._-")
 	if out == "" {
 		return "gif"
 	}
@@ -165,39 +138,11 @@ func reserveFilePath(dir, filename string) (string, error) {
 	return "", errors.New("could not pick filename")
 }
 
-func downloadGIFToFile(client *http.Client, gifURL, dest string) error {
-	if client == nil {
-		client = http.DefaultClient
-	}
-	req, err := http.NewRequest(http.MethodGet, gifURL, nil)
-	if err != nil {
-		return err
-	}
-	req.Header.Set("User-Agent", "gifgrep")
-	resp, err := client.Do(req)
+func downloadGIFToFile(gifURL, dest string) error {
+	resp, err := imageinput.Open(context.Background(), gifURL, 20*time.Second)
 	if err != nil {
 		return err
 	}
 	defer func() { _ = resp.Body.Close() }()
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return fmt.Errorf("http %d", resp.StatusCode)
-	}
-
-	dir := filepath.Dir(dest)
-	tmp, err := os.CreateTemp(dir, "gifgrep-*.gif")
-	if err != nil {
-		return err
-	}
-	defer func() {
-		_ = tmp.Close()
-		_ = os.Remove(tmp.Name())
-	}()
-
-	if _, err := io.Copy(tmp, resp.Body); err != nil {
-		return err
-	}
-	if err := tmp.Close(); err != nil {
-		return err
-	}
-	return os.Rename(tmp.Name(), dest)
+	return writeFileAtomic(resp.Body, dest)
 }

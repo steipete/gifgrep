@@ -32,7 +32,11 @@ var (
 )
 
 func Decode(data []byte, opts Options) (*Frames, error) {
-	return DecodeReader(bytes.NewReader(data), opts)
+	opts = opts.withDefaults()
+	if opts.MaxBytes > 0 && int64(len(data)) > opts.MaxBytes {
+		return nil, ErrTooLarge
+	}
+	return decodeBytes(data, opts)
 }
 
 func DecodeReader(r io.Reader, opts Options) (*Frames, error) {
@@ -171,7 +175,7 @@ func backgroundColor(g *gif.GIF) color.Color {
 		return color.Transparent
 	}
 	idx := int(g.BackgroundIndex)
-	if idx < 0 || idx >= len(pal) {
+	if idx >= len(pal) {
 		return color.Transparent
 	}
 	return pal[idx]

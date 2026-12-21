@@ -3,11 +3,9 @@ package app
 import (
 	"errors"
 	"strings"
-	"time"
 
 	"github.com/alecthomas/kong"
 	"github.com/steipete/gifgrep/internal/model"
-	"github.com/steipete/gifgrep/internal/reveal"
 	"github.com/steipete/gifgrep/internal/tui"
 )
 
@@ -107,49 +105,10 @@ type StillCmd struct {
 	Output string        `help:"Output path or '-' for stdout." name:"output" short:"o" default:"still.png"`
 }
 
-func (c *StillCmd) Run(_ *kong.Context, cli *CLI) error {
-	opts := cli.Globals.toOptions()
-	opts.GifInput = c.GIF
-	opts.StillSet = true
-	opts.StillAt = time.Duration(c.At)
-	opts.OutPath = c.Output
-	opts.StillsCount = 0
-	if err := runExtract(opts); err != nil {
-		return err
-	}
-	if opts.Reveal {
-		outPath := resolveExtractOutPath(opts)
-		if outPath != "-" {
-			return reveal.Reveal(outPath)
-		}
-	}
-	return nil
-}
-
 type SheetCmd struct {
 	GIF     string `arg:"" name:"gif" help:"GIF path or URL."`
 	Frames  int    `help:"Number of frames to sample." name:"frames" default:"12"`
 	Cols    int    `help:"Columns (0 = auto)." name:"cols" default:"0"`
 	Padding int    `help:"Padding between frames (px)." name:"padding" default:"2"`
 	Output  string `help:"Output path or '-' for stdout." name:"output" short:"o" default:"sheet.png"`
-}
-
-func (c *SheetCmd) Run(_ *kong.Context, cli *CLI) error {
-	opts := cli.Globals.toOptions()
-	opts.GifInput = c.GIF
-	opts.StillSet = false
-	opts.StillsCount = c.Frames
-	opts.StillsCols = c.Cols
-	opts.StillsPadding = c.Padding
-	opts.OutPath = c.Output
-	if err := runExtract(opts); err != nil {
-		return err
-	}
-	if opts.Reveal {
-		outPath := resolveExtractOutPath(opts)
-		if outPath != "-" {
-			return reveal.Reveal(outPath)
-		}
-	}
-	return nil
 }

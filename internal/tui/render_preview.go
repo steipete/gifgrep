@@ -24,23 +24,12 @@ func drawPreview(state *appState, out *bufio.Writer, cols, rows int, row, col in
 			return
 		}
 
-		hasPrev := state.itermLast.cols > 0 && state.itermLast.rows > 0
-		sameRect := hasPrev &&
-			row == state.itermLast.row &&
-			col == state.itermLast.col &&
-			cols == state.itermLast.cols &&
-			rows == state.itermLast.rows
-
-		// iTerm inline images are in the text grid. Always clear the target rect before
-		// sending so letterboxing doesn't show stale text.
-		if sameRect {
-			clearItermRectFn(out, row, col, cols, rows)
-		} else {
-			if hasPrev {
-				clearItermRectFn(out, state.itermLast.row, state.itermLast.col, state.itermLast.cols, state.itermLast.rows)
-			}
-			clearItermRectFn(out, row, col, cols, rows)
+		target := itermRect{row: row, col: col, cols: cols, rows: rows}
+		// iTerm places images in the text grid. Clear any old placement and the letterbox.
+		if prev := state.itermLast; prev != target && prev.cols > 0 && prev.rows > 0 {
+			clearItermRectFn(out, prev.row, prev.col, prev.cols, prev.rows)
 		}
+		clearItermRectFn(out, row, col, cols, rows)
 		saveCursor(out)
 		moveCursor(out, row, col)
 		iterm.SendInlineFile(out, iterm.File{
@@ -54,10 +43,7 @@ func drawPreview(state *appState, out *bufio.Writer, cols, rows int, row, col in
 		state.previewDirty = false
 		state.lastPreview.cols = cols
 		state.lastPreview.rows = rows
-		state.itermLast.row = row
-		state.itermLast.col = col
-		state.itermLast.cols = cols
-		state.itermLast.rows = rows
+		state.itermLast = target
 		return
 	}
 	if len(state.currentAnim.Frames) == 0 {

@@ -126,6 +126,10 @@ func copyFileAtomic(source, dest string) error {
 		return err
 	}
 	defer func() { _ = in.Close() }()
+	return writeFileAtomic(in, dest)
+}
+
+func writeFileAtomic(in io.Reader, dest string) error {
 	out, err := os.CreateTemp(filepath.Dir(dest), "gifgrep-copy-*")
 	if err != nil {
 		return err

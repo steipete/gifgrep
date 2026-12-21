@@ -5,17 +5,7 @@ import (
 	"bytes"
 	"image"
 	"image/png"
-	"io"
 )
-
-func SendFrame(w io.Writer, pngData []byte, cols, rows int) error {
-	data, err := RenderFrame(pngData, cols, rows)
-	if err != nil {
-		return err
-	}
-	_, err = w.Write(data)
-	return err
-}
 
 func RenderFrame(pngData []byte, cols, rows int) ([]byte, error) {
 	if cols <= 0 || rows <= 0 {

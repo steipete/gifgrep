@@ -93,13 +93,7 @@ func shouldSendItermPreview(state *appState, layout layout) bool {
 	if state.currentAnim == nil || layout.previewCols <= 0 || layout.previewRows <= 0 {
 		return false
 	}
-	if state.previewNeedsSend || state.previewDirty {
-		return true
-	}
-	if state.lastPreview.cols != layout.previewCols || state.lastPreview.rows != layout.previewRows {
-		return true
-	}
-	return false
+	return state.previewNeedsSend || state.previewDirty || state.lastPreview.cols != layout.previewCols || state.lastPreview.rows != layout.previewRows
 }
 
 func eraseItermContentArea(out *bufio.Writer, layout layout) {
@@ -123,17 +117,8 @@ func shouldHardClearIterm(state *appState, layout layout) bool {
 	if state.itermLast.cols <= 0 || state.itermLast.rows <= 0 {
 		return false
 	}
-	newRow := layout.previewRow
-	newCol := 1
-	newCols := layout.previewCols
-	newRows := layout.previewRows
-	if newCols <= 0 || newRows <= 0 {
-		return false
-	}
-	return !rectCovers(
-		itermRect{row: newRow, col: newCol, cols: newCols, rows: newRows},
-		itermRect{row: state.itermLast.row, col: state.itermLast.col, cols: state.itermLast.cols, rows: state.itermLast.rows},
-	)
+	target := itermRect{row: layout.previewRow, col: 1, cols: layout.previewCols, rows: layout.previewRows}
+	return target.cols > 0 && target.rows > 0 && !rectCovers(target, state.itermLast)
 }
 
 type itermRect struct {

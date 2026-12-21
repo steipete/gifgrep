@@ -18,7 +18,7 @@ func ensureVisible(state *appState, listHeight int) {
 }
 
 type layout struct {
-	rows, cols                     int
+	cols                           int
 	statusRow, searchRow, hintsRow int
 	contentTop, contentBottom      int
 	contentHeight                  int
@@ -32,7 +32,7 @@ type layout struct {
 }
 
 func buildLayout(state *appState, rows, cols int) layout {
-	layout := layout{rows: rows, cols: cols}
+	layout := layout{cols: cols}
 	layout.searchRow = rows - 2
 	layout.statusRow = rows - 1
 	layout.hintsRow = rows

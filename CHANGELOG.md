@@ -2,6 +2,8 @@
 
 ## 0.4.7 - Unreleased
 
+- Search: skip unnecessary thumbnail downloads in ANSI terminals, where only the TUI renders images.
+
 ## 0.4.6 - 2026-10-23
 
 **Highlights:** Security hardening bounds GIF preview decoding before frame allocation to prevent memory exhaustion from crafted GIFs.

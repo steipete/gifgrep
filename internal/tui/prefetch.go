@@ -5,11 +5,12 @@ import (
 	"fmt"
 	"io"
 	"math"
-	"net/http"
 	"os"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/steipete/gifgrep/internal/imageinput"
 
 	"github.com/steipete/gifgrep/internal/model"
 )
@@ -74,13 +75,10 @@ func startPrefetch(state *appState, results []model.Result, notify chan<- prefet
 			continue
 		}
 		key := resultKey(item)
-		if key == "" || key == "unknown" || state.prefetching[key] {
+		if state.prefetching[key] {
 			continue
 		}
-		if _, ok := savedPathForResult(state, item); ok {
-			continue
-		}
-		if _, ok := tempPathForResult(state, item); ok {
+		if _, ok := localPathForResult(state, item); ok {
 			continue
 		}
 		state.prefetching[key] = true
@@ -112,22 +110,11 @@ func prefetchGIFToTemp(ctx context.Context, gifURL, dir string, maxBytes int64) 
 	if dir == "" {
 		return "", fmt.Errorf("missing temp dir")
 	}
-	client := &http.Client{Timeout: 20 * time.Second}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, gifURL, nil)
+	resp, err := imageinput.Open(ctx, gifURL, 20*time.Second)
 	if err != nil {
 		return "", err
 	}
-	req.Header.Set("User-Agent", "gifgrep")
-	resp, err := client.Do(req)
-	if err != nil {
-		return "", err
-	}
-	defer func() {
-		_ = resp.Body.Close()
-	}()
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return "", fmt.Errorf("http %d", resp.StatusCode)
-	}
+	defer func() { _ = resp.Body.Close() }()
 	if maxBytes > 0 && resp.ContentLength > 0 && resp.ContentLength > maxBytes {
 		return "", fmt.Errorf("too large")
 	}
@@ -182,22 +169,6 @@ func cleanupTempDir(state *appState) {
 	state.tempDir = ""
 	state.tempPaths = nil
 	state.prefetching = nil
-}
-
-func tempPathForResult(state *appState, item model.Result) (string, bool) {
-	if state == nil || state.tempPaths == nil {
-		return "", false
-	}
-	key := resultKey(item)
-	if key == "" {
-		return "", false
-	}
-	if p, ok := state.tempPaths[key]; ok && p != "" {
-		if _, err := os.Stat(p); err == nil {
-			return p, true
-		}
-	}
-	return "", false
 }
 
 func acceptPrefetchResult(state *appState, res prefetchResult) bool {

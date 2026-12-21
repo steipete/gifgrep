@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"errors"
 	"image"
-	"image/color"
 	"image/draw"
 	"image/png"
 	"math"
@@ -22,10 +21,9 @@ var (
 const maxSheetPixels = 40_000_000
 
 type SheetOptions struct {
-	Count      int
-	Columns    int
-	Padding    int
-	Background color.Color
+	Count   int
+	Columns int
+	Padding int
 }
 
 func FrameIndexAt(frames []gifdecode.Frame, at time.Duration) (int, error) {
@@ -77,10 +75,6 @@ func ContactSheet(decoded *gifdecode.Frames, opts SheetOptions) ([]byte, error) 
 	if opts.Padding < 0 {
 		opts.Padding = 0
 	}
-	if opts.Background == nil {
-		opts.Background = color.Transparent
-	}
-
 	frameWidth := decoded.Width
 	frameHeight := decoded.Height
 	if frameWidth <= 0 || frameHeight <= 0 {
@@ -106,7 +100,6 @@ func ContactSheet(decoded *gifdecode.Frames, opts SheetOptions) ([]byte, error) 
 	}
 
 	sheet := image.NewRGBA(image.Rect(0, 0, sheetWidth, sheetHeight))
-	draw.Draw(sheet, sheet.Bounds(), &image.Uniform{C: opts.Background}, image.Point{}, draw.Src)
 
 	indices := sampleIndices(decoded.Frames, opts.Count)
 	for i, idx := range indices {
