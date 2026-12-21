@@ -5,7 +5,7 @@ description: "Ship signed and notarized gifgrep binaries with the shared release
 
 # Releasing
 
-The `Release` workflow calls the Go CLI archetype from `openclaw/release-workflows`, pinned to v1.11.8 (`fc49859568b3781af7663bee48c003fd987dc08b`). Its `personal` policy requires **Developer ID Application: Peter Steinberger (Y5PE65HELJ)** and the identifier `com.steipete.gifgrep.gifgrep`.
+The `Release` workflow calls the Go CLI archetype from `openclaw/release-workflows`, pinned to v1.13.1 (`99313604435007b1bf10d809cf997a12458001e5`). Its `personal` policy requires **Developer ID Application: Peter Steinberger (Y5PE65HELJ)** and the identifier `com.steipete.gifgrep.gifgrep`.
 
 ## Prepare
 

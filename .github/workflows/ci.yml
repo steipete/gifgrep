@@ -26,12 +26,12 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v7
         with:
-          go-version: 1.27.3
+          go-version: 1.27.5
 
       - name: Install tools
         run: |
           go install mvdan.cc/gofumpt@v0.12.0
-          go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+          go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
 
       - name: Format
         run: test -z "$(gofumpt -l .)"
@@ -55,9 +55,9 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            go: 1.26.9
+            go: 1.26.12
           - os: xcode-27
-            go: 1.27.3
+            go: 1.27.5
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -96,12 +96,12 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           # GOTOOLCHAIN=local makes go-version-file select the minimum Go line.
-          go-version: 1.27.3
+          go-version: 1.27.5
       - name: Check release metadata
         run: |
           ./scripts/check-release-metadata
           python3 scripts/test-release-checks.py
-      - uses: goreleaser/goreleaser-action@f06c13b6b1a9625abc9e6e439d9c05a8f2190e94 # v7
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           version: '~> v2'
           args: release --snapshot --clean --skip=publish --parallelism=2
