@@ -1,8 +1,12 @@
 # Changelog
 
-## 0.4.7 - Unreleased
+## 0.4.7 - 2026-12-21
+
+**Highlights:** Search skips unused thumbnail downloads in ANSI terminals. Release binaries include Go security fixes for HTTP and JSON handling.
 
 - Search: skip unnecessary thumbnail downloads in ANSI terminals, where only the TUI renders images.
+- Security: build release binaries with Go 1.27.5, which includes fixes in `net/http` and `encoding/json`.
+- Dependencies: update the CLI parser and terminal libraries while retaining Go 1.26 source compatibility.
 
 ## 0.4.6 - 2026-10-23
 
