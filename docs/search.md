@@ -45,7 +45,7 @@ gifgrep --source giphy "office handshake" # force GIPHY
 
 ```text
 --source <auto|giphy|klipy|tenor>   choose a provider (default: auto)
---max, -m <N>                       max results (default 20)
+--max, -m <N>                       positive result limit (default 20)
 --json                              pretty JSON array
 --format <auto|...>                 see above
 --number, -n                        prefix lines with 1-based index
@@ -93,6 +93,8 @@ Explicit saves still create separate files in `~/Downloads`, including on a cach
 | `--cache-dir` | OS user cache directory + `gifgrep` | Cache root; also `GIFGREP_CACHE_DIR`. The flag takes precedence. |
 | `--cache-max-age` | `168h` | Expire entries seven days after download; `0` disables expiry. |
 | `--cache-max-bytes` | `104857600` | Keep up to 100 MiB of cached downloads; `0` disables the size limit. |
+
+Omit `--cache-dir` and unset `GIFGREP_CACHE_DIR` to use the default. An empty or whitespace-only cache path is an error.
 
 The default root is `~/Library/Caches/gifgrep` on macOS and `$XDG_CACHE_HOME/gifgrep` (or `~/.cache/gifgrep`) on Linux. Entries live in its `downloads-v1` subdirectory. Remove that subdirectory to clear the cache without touching saved downloads.
 

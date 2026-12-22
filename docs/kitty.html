@@ -287,6 +287,7 @@ body:not(.home) .doc>h1:first-child{display:none}
 </ul>
 <p>The payload is base64, chunked (4096 chars) to avoid huge control sequences.</p>
 <h2 id="terminal-support"><a class="anchor" href="#terminal-support" aria-label="Anchor link">#</a>Terminal support</h2>
+<p>When a terminal cannot enforce a timeout, gifgrep skips the graphics query and uses the detected protocol. This keeps the TUI and thumbnail output responsive when no reply is available.</p>
 <p>Works in terminals that implement the Kitty graphics protocol, notably:</p>
 <ul>
 <li>Kitty</li>

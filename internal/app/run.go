@@ -50,8 +50,7 @@ func Run(args []string) int {
 
 	ctx, err := parseWithExit(parser, args)
 	if err != nil {
-		var parseErr *kong.ParseError
-		if errors.As(err, &parseErr) {
+		if parseErr, ok := errors.AsType[*kong.ParseError](err); ok {
 			_ = parseErr.Context.PrintUsage(true)
 		}
 		_, _ = fmt.Fprintln(os.Stderr, termtext.Escape(err.Error()))

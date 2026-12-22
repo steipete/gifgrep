@@ -29,6 +29,8 @@ gifgrep still cat.gif --at 0 -o cover.png --reveal
 
 ## Flags
 
+Omit `--output` to write `still.png`. An explicit blank path is rejected before reading the GIF.
+
 ```text
 --at <duration>            timestamp; e.g. 0, 0.5, 1.5s, 2500ms
 -o, --output <file|->      output path (default: still.png), '-' for stdout

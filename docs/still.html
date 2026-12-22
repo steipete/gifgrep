@@ -282,6 +282,7 @@ body:not(.home) .doc>h1:first-child{display:none}
 <span class="hl-c"># Open the result in Preview/Finder after writing it</span>
 <span class="hl-cmd">gifgrep</span> still <span class="hl-cmd">cat</span>.gif <span class="hl-f">--at</span> <span class="hl-n">0</span> <span class="hl-f">-o</span> cover.png <span class="hl-f">--reveal</span></code></pre>
 <h2 id="flags"><a class="anchor" href="#flags" aria-label="Anchor link">#</a>Flags</h2>
+<p>Omit <code>--output</code> to write <code>still.png</code>. An explicit blank path is rejected before reading the GIF.</p>
 <pre><code class="language-text">--at &lt;duration&gt;            timestamp; e.g. 0, 0.5, 1.5s, 2500ms
 -o, --output &lt;file|-&gt;      output path (default: still.png), &#39;-&#39; for stdout
 --reveal                   open the resulting file in your file manager

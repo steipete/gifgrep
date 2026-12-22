@@ -29,6 +29,8 @@ The payload is base64, chunked (4096 chars) to avoid huge control sequences.
 
 ## Terminal support
 
+When a terminal cannot enforce a timeout, gifgrep skips the graphics query and uses the detected protocol. This keeps the TUI and thumbnail output responsive when no reply is available.
+
 Works in terminals that implement the Kitty graphics protocol, notably:
 
 - Kitty

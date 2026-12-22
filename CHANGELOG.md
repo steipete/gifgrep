@@ -2,6 +2,11 @@
 
 ## 0.4.8 - Unreleased
 
+- Extraction: reject blank GIF and output paths before reading the source or overwriting a default PNG.
+- Search and TUI: reject blank cache directories and nonpositive result limits instead of using defaults.
+- Previews: avoid hanging on startup when the terminal cannot time out a Kitty graphics query.
+- Dependencies: update go-runewidth to 0.0.34.
+
 ## 0.4.7 - 2026-12-21
 
 **Highlights:** Search skips unused thumbnail downloads in ANSI terminals. Release binaries include Go security fixes for HTTP and JSON handling.

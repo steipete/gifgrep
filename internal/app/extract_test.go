@@ -93,3 +93,37 @@ func TestRunExtractStill(t *testing.T) {
 		t.Fatalf("expected png output")
 	}
 }
+
+func TestBlankOutputPreservesFiles(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if err := os.WriteFile("test.gif", testutil.MakeTestGIF(), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, command := range []string{"sheet", "still"} {
+		name := command + ".png"
+		if err := os.WriteFile(name, []byte("original"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		args := []string{command, "test.gif"}
+		if command == "still" {
+			args = append(args, "--at", "0")
+		}
+		for _, opt := range [][]string{{"--output="}, {"-o", ""}, {"--output", "  "}, {"-o"}} {
+			if Run(append(args, opt...)) == 0 {
+				t.Errorf("%s accepted %q", command, opt)
+			}
+		}
+		if data, err := os.ReadFile(name); err != nil || string(data) != "original" {
+			t.Errorf("%s was overwritten", name)
+		}
+		if _, err := os.Stat("  "); !os.IsNotExist(err) {
+			t.Error("created blank path")
+		}
+		if Run(args) != 0 {
+			t.Fatalf("omitted output should use %s", name)
+		}
+		if data, err := os.ReadFile(name); err != nil || !bytes.HasPrefix(data, []byte("\x89PNG")) {
+			t.Fatalf("no default PNG: %v", err)
+		}
+	}
+}
