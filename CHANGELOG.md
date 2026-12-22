@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.4.9 - Unreleased
+
 ## 0.4.8 - 2026-12-22
 
 **Highlights:** A blank `--output` no longer overwrites `still.png` or `sheet.png`. Previews no longer hang at startup when the terminal cannot time out a Kitty graphics query.
