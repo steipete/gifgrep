@@ -1,4 +1,9 @@
-# gifgrep 🧲 — Grep the GIF. Stick the landing.
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/assets/readme-banner-dark-still.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme-banner-light-still.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-banner-dark.gif">
+  <img src="docs/assets/readme-banner-light.gif" alt="gifgrep: grep the GIF, stick the landing. A search for cat previews a GIF of a cat stealing a fish.">
+</picture>
 
 [![CI](https://img.shields.io/github/actions/workflow/status/steipete/gifgrep/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/steipete/gifgrep/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/steipete/gifgrep?style=flat-square)](https://github.com/steipete/gifgrep/releases/latest)
@@ -7,7 +12,9 @@
 [![Homebrew](https://img.shields.io/badge/Homebrew-steipete%2Ftap-FBB040?style=flat-square&logo=homebrew&logoColor=black)](https://github.com/steipete/homebrew-tap/blob/main/Formula/gifgrep.rb)
 [![Docs](https://img.shields.io/badge/docs-gifgrep.com-6f42c1?style=flat-square)](https://gifgrep.com)
 
-gifgrep searches GIPHY and KLIPY from the terminal. It provides pipe-friendly CLI output and an interactive TUI with inline previews.
+**gifgrep** finds GIFs on GIPHY and KLIPY without leaving the terminal. Browse results with animated previews, copy or download the one you like, or pipe the links into a script. It can also cut single frames and contact sheets out of any GIF.
+
+[Install](#install) · [Quick start](#quick-start) · [Commands](#commands) · [Documentation](https://gifgrep.com) · [Changelog](CHANGELOG.md)
 
 <table>
   <tr>

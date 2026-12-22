@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="gifgrep: grep the GIF, stick the landing">
+<rect width="1200" height="630" fill="#0f1117"/>
+<g transform="translate(60 48) scale(1.0625)"><path d="M8 58V31a24 24 0 0 1 48 0v27H41V32a9 9 0 0 0-18 0v26Z" fill="#d8402f"/><path d="M8 46h15v12H8ZM41 46h15v12H41Z" fill="#c9ced8"/><path d="M14 31a18 18 0 0 1 18-18" stroke="#ff8a78" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+<text x="146" y="98" font-family="'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="-.9" fill="#f3f5fa">gifgrep</text>
+<text x="1140" y="96" text-anchor="end" font-family="Menlo, 'SF Mono', 'JetBrains Mono', monospace" font-size="24" fill="#98a0b3">gifgrep.com</text>
+<text x="58" y="206" font-family="'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="62" font-weight="700" letter-spacing="-2.2" fill="#f3f5fa">Grep the GIF. Stick the landing.</text>
+<g transform="translate(60 246) scale(1.07)">
+<rect x="0" y="0" width="628" height="316" rx="14" fill="#262a36" stroke="#3a4052"/>
+<text x="22" y="32" font-family="Menlo, 'SF Mono', 'JetBrains Mono', monospace" font-size="14" xml:space="preserve"><tspan fill="#7fdbff" font-weight="700">gifgrep</tspan><tspan fill="#8b93a5"> — </tspan><tspan fill="#f1e58b">Less scrolling, more scene-stealing.</tspan></text>
+<clipPath id="c"><rect width="340" height="186" rx="6"/></clipPath><g transform="translate(22 48)"><g clip-path="url(#c)"><rect width="340" height="186" fill="#1d2a3d"/>
+<rect x="31" y="20" width="84" height="66" rx="3" fill="#2c4363" stroke="#48607e" stroke-width="4"/><circle cx="91" cy="40" r="10" fill="#ffe7b0"/><path d="M73 20v66" stroke="#48607e" stroke-width="3"/>
+<rect y="152" width="340" height="34" fill="#3a4a66"/><rect y="152" width="340" height="6" fill="#586b8a"/>
+<ellipse cx="92" cy="150" rx="36" ry="5" fill="#dfe5ec"/>
+<g transform="translate(91.8 151.0)"><path d="M-24-9q19-14 36 0q-17 12-36 0Z" fill="#ff9e64"/><path d="M10-9l13-8v16Z" fill="#ff9e64"/><circle cx="-15" cy="-10" r="1.7" fill="#1d2a3d"/></g>
+<g transform="translate(215.9 152)"><g fill="#0b0f16"><path d="M8 2q-6-46 30-54q40-7 50 26q6 18 0 28Z"/><path d="M80-6q38 4 38.0-26" fill="none" stroke="#0b0f16" stroke-width="12" stroke-linecap="round" transform="rotate(-2.9 80 0)"/><circle cx="21" cy="-57" r="21"/><path d="M3-66l-1-22l17 10ZM24-77l16-11v22Z"/></g><circle cx="13" cy="-58" r="4.6" fill="#ffd166"/><rect x="10" y="-62" width="2.2" height="8" fill="#0b0f16"/><circle cx="28" cy="-58" r="4.6" fill="#ffd166"/><rect x="25" y="-62" width="2.2" height="8" fill="#0b0f16"/>
+<path d="M20-20Q-37.2 -24.0 -90.3-5" fill="none" stroke="#0b0f16" stroke-width="12" stroke-linecap="round"/>
+</g></g></g>
+<text x="376" y="66" font-family="Menlo, 'SF Mono', 'JetBrains Mono', monospace" font-size="14" fill="#ffffff" font-weight="700" xml:space="preserve">&gt; Cat steals fish</text>
+<text x="376" y="89" font-family="Menlo, 'SF Mono', 'JetBrains Mono', monospace" font-size="14" fill="#a6adbd" xml:space="preserve">  Cat denies everything</text>
+<text x="376" y="112" font-family="Menlo, 'SF Mono', 'JetBrains Mono', monospace" font-size="14" fill="#a6adbd" xml:space="preserve">  Cat judges your code</text>
+<text x="376" y="135" font-family="Menlo, 'SF Mono', 'JetBrains Mono', monospace" font-size="14" fill="#a6adbd" xml:space="preserve">  Cat on keyboard</text>
+<text x="376" y="158" font-family="Menlo, 'SF Mono', 'JetBrains Mono', monospace" font-size="14" fill="#a6adbd" xml:space="preserve">  Cat pushes glass</text>
+<text x="22" y="260" font-family="Menlo, 'SF Mono', 'JetBrains Mono', monospace" font-size="14" xml:space="preserve"><tspan fill="#8b93a5">Search  </tspan><tspan fill="#fff" font-weight="700">cat</tspan></text>
+<text x="22" y="280" font-family="Menlo, 'SF Mono', 'JetBrains Mono', monospace" font-size="12" fill="#8b93a5" xml:space="preserve">5 results · Powered by GIPHY</text>
+<text x="22" y="299" font-family="Menlo, 'SF Mono', 'JetBrains Mono', monospace" font-size="12" fill="#8b93a5" xml:space="preserve">⏎ Search  / Edit  ↑↓ Select  d Download  c Copy  f Reveal  q Quit</text>
+</g>
+<g transform="translate(810 270) scale(4.53125)"><path d="M8 58V31a24 24 0 0 1 48 0v27H41V32a9 9 0 0 0-18 0v26Z" fill="#d8402f"/><path d="M8 46h15v12H8ZM41 46h15v12H41Z" fill="#c9ced8"/><path d="M14 31a18 18 0 0 1 18-18" stroke="#ff8a78" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+</svg>

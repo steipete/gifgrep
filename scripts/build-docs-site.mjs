@@ -292,7 +292,7 @@ function layout({ page, html, toc, prev, next, sectionName }) {
   const titleSuffix = home ? `${productName} — ${productTagline}` : `${page.title} — ${productName}`;
   const description = page.frontmatter.description || (home ? productDescription : `${page.title} — ${productName} CLI documentation.`);
   const canonicalUrl = pageCanonicalUrl(page);
-  const socialImage = siteBase ? `${siteBase}/assets/gifgrep-tui.png` : `${rootPrefix}assets/gifgrep-tui.png`;
+  const socialImage = siteBase ? `${siteBase}/assets/social-card.png` : `${rootPrefix}assets/social-card.png`;
   const socialMeta = [
     ["link", "rel", "canonical", "href", canonicalUrl],
     ["meta", "property", "og:type", "content", "website"],
@@ -301,8 +301,9 @@ function layout({ page, html, toc, prev, next, sectionName }) {
     ["meta", "property", "og:description", "content", description],
     ["meta", "property", "og:url", "content", canonicalUrl],
     ["meta", "property", "og:image", "content", socialImage],
-    ["meta", "property", "og:image:width", "content", "1824"],
-    ["meta", "property", "og:image:height", "content", "1209"],
+    ["meta", "property", "og:image:width", "content", "1200"],
+    ["meta", "property", "og:image:height", "content", "630"],
+    ["meta", "property", "og:image:alt", "content", "gifgrep: grep the GIF, stick the landing"],
     ["meta", "name", "twitter:card", "content", "summary_large_image"],
     ["meta", "name", "twitter:title", "content", titleSuffix],
     ["meta", "name", "twitter:description", "content", description],

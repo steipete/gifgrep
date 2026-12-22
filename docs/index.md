@@ -7,19 +7,10 @@ description: "gifgrep is a tiny Go CLI/TUI that searches animated GIFs from GIPH
 ![gifgrep TUI with inline animated previews](assets/gifgrep-tui.mp4)
 
 ```console
-$ gifgrep cats -m 3
-https://media.giphy.com/.../cat-typing.gif
-https://media.giphy.com/.../cat-yes.gif
-https://media.giphy.com/.../cat-stare.gif
-
-$ gifgrep tui "office handshake"
-   ┌─ gifgrep ───────────────────────┐
-   │ /office handshake               │
-   │ ▸ Pam & Jim handshake.gif       │
-   │   The Office handshake meme.gif │
-   │   Schrute approves.gif          │
-   │   [animated preview here]       │
-   └─────────────────────────────────┘
+$ gifgrep cats --max 3 --format url
+https://media.giphy.com/media/example1/giphy.gif
+https://media.giphy.com/media/example2/giphy.gif
+https://media.giphy.com/media/example3/giphy.gif
 ```
 
 ## Try it

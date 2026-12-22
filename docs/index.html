@@ -11,13 +11,14 @@
   <meta property="og:title" content="gifgrep — GIF search for terminals">
   <meta property="og:description" content="gifgrep is a tiny Go CLI/TUI that searches animated GIFs from GIPHY or KLIPY, pipes URLs/JSON into your scripts, and previews results inline in Kitty, Ghostty, or iTerm2.">
   <meta property="og:url" content="https://gifgrep.com/">
-  <meta property="og:image" content="https://gifgrep.com/assets/gifgrep-tui.png">
-  <meta property="og:image:width" content="1824">
-  <meta property="og:image:height" content="1209">
+  <meta property="og:image" content="https://gifgrep.com/assets/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="gifgrep: grep the GIF, stick the landing">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="gifgrep — GIF search for terminals">
   <meta name="twitter:description" content="gifgrep is a tiny Go CLI/TUI that searches animated GIFs from GIPHY or KLIPY, pipes URLs/JSON into your scripts, and previews results inline in Kitty, Ghostty, or iTerm2.">
-  <meta name="twitter:image" content="https://gifgrep.com/assets/gifgrep-tui.png">
+  <meta name="twitter:image" content="https://gifgrep.com/assets/social-card.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -106,9 +107,9 @@ a:hover{text-decoration:underline;text-underline-offset:.2em}
 .theme-toggle:hover{border-color:var(--ink);color:var(--ink)}
 .theme-toggle:active{transform:scale(.94)}
 .theme-toggle svg{width:16px;height:16px;display:block}
-.theme-icon-sun{display:none}
-:root[data-theme="dark"] .theme-icon-sun{display:block}
-:root[data-theme="dark"] .theme-icon-moon{display:none}
+.theme-toggle .theme-icon-sun{display:none}
+:root[data-theme="dark"] .theme-toggle .theme-icon-sun{display:block}
+:root[data-theme="dark"] .theme-toggle .theme-icon-moon{display:none}
 .search{display:block;margin:0 0 22px}
 .search span{display:block;color:var(--muted);font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0;margin-bottom:7px}
 .search input{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:9px 12px;font:inherit;font-size:.9rem;color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s,background-color .18s}
@@ -231,7 +232,8 @@ body:not(.home) .doc>h1:first-child{display:none}
 @media(max-width:520px){
   main{padding:60px 14px 48px}
   .doc pre{margin-left:-14px;margin-right:-14px;border-radius:0;border-left:0;border-right:0}
-  .home-install{flex-wrap:wrap}
+  .home-install{width:100%;font-size:.8rem}
+  .home-install code{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
 }
 </style>
 </head>
@@ -278,19 +280,10 @@ body:not(.home) .doc>h1:first-child{display:none}
       </header>
       <div class="doc-grid doc-grid-home">
         <article class="doc doc-home"><p><video src="assets/gifgrep-tui.mp4" poster="assets/gifgrep-tui.png" aria-label="gifgrep TUI with inline animated previews" autoplay muted loop playsinline></video></p>
-<pre><code class="language-console"><span class="hl-p">$</span> <span class="hl-cmd">gifgrep</span> cats <span class="hl-f">-m</span> <span class="hl-n">3</span>
-<span class="hl-url">https://media.giphy.com/.../cat-typing.gif</span>
-<span class="hl-url">https://media.giphy.com/.../cat-yes.gif</span>
-<span class="hl-url">https://media.giphy.com/.../cat-stare.gif</span>
-
-<span class="hl-p">$</span> <span class="hl-cmd">gifgrep</span> tui <span class="hl-s">&quot;office handshake&quot;</span>
-   ┌─ <span class="hl-cmd">gifgrep</span> ───────────────────────┐
-   │ /office handshake               │
-   │ ▸ Pam &amp; Jim handshake.gif       │
-   │   The Office handshake meme.gif │
-   │   Schrute approves.gif          │
-   │   <span class="hl-m">[animated preview here]</span>       │
-   └─────────────────────────────────┘</code></pre>
+<pre><code class="language-console"><span class="hl-p">$</span> <span class="hl-cmd">gifgrep</span> cats <span class="hl-f">--max</span> <span class="hl-n">3</span> <span class="hl-f">--format</span> url
+<span class="hl-url">https://media.giphy.com/media/example1/giphy.gif</span>
+<span class="hl-url">https://media.giphy.com/media/example2/giphy.gif</span>
+<span class="hl-url">https://media.giphy.com/media/example3/giphy.gif</span></code></pre>
 <h2 id="try-it"><a class="anchor" href="#try-it" aria-label="Anchor link">#</a>Try it</h2>
 <pre><code class="language-bash"><span class="hl-cmd">brew</span> install steipete/tap/<span class="hl-cmd">gifgrep</span>
 <span class="hl-cmd">gifgrep</span> cats          <span class="hl-c"> # plain on TTY, URLs in pipes</span>
