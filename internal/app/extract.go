@@ -16,10 +16,7 @@ import (
 )
 
 func (c *StillCmd) Run(_ *kong.Context, cli *CLI) error {
-	if c.GIF == "" {
-		return errors.New("missing GIF input")
-	}
-	decoded, err := decodeInput(c.GIF)
+	decoded, err := decodeInput(c.GIF, c.Output)
 	if err != nil {
 		return err
 	}
@@ -27,13 +24,10 @@ func (c *StillCmd) Run(_ *kong.Context, cli *CLI) error {
 	if err != nil {
 		return err
 	}
-	return writeOutput(c.Output, "still.png", frame, cli.Globals.Reveal)
+	return writeOutput(c.Output, frame, cli.Globals.Reveal)
 }
 
 func (c *SheetCmd) Run(_ *kong.Context, cli *CLI) error {
-	if c.GIF == "" {
-		return errors.New("missing GIF input")
-	}
 	if c.Frames < 1 {
 		return errors.New("bad args: --frames must be >= 1")
 	}
@@ -43,7 +37,7 @@ func (c *SheetCmd) Run(_ *kong.Context, cli *CLI) error {
 	if c.Padding < 0 {
 		return errors.New("bad args: --padding must be >= 0")
 	}
-	decoded, err := decodeInput(c.GIF)
+	decoded, err := decodeInput(c.GIF, c.Output)
 	if err != nil {
 		return err
 	}
@@ -53,10 +47,16 @@ func (c *SheetCmd) Run(_ *kong.Context, cli *CLI) error {
 	if err != nil {
 		return err
 	}
-	return writeOutput(c.Output, "sheet.png", sheet, cli.Globals.Reveal)
+	return writeOutput(c.Output, sheet, cli.Globals.Reveal)
 }
 
-func decodeInput(input string) (*gifdecode.Frames, error) {
+func decodeInput(input, output string) (*gifdecode.Frames, error) {
+	if strings.TrimSpace(input) == "" {
+		return nil, errors.New("missing GIF input")
+	}
+	if strings.TrimSpace(output) == "" {
+		return nil, errors.New("--output requires a file path or '-' for stdout")
+	}
 	data, err := readInput(input)
 	if err != nil {
 		return nil, err
@@ -79,13 +79,10 @@ func readInput(input string) ([]byte, error) {
 	return imageinput.ReadFile(input)
 }
 
-func writeOutput(path, fallback string, data []byte, show bool) error {
+func writeOutput(path string, data []byte, show bool) error {
 	if path == "-" {
 		_, err := os.Stdout.Write(data)
 		return err
-	}
-	if path == "" {
-		path = fallback
 	}
 	if err := os.WriteFile(path, data, 0o644); err != nil {
 		return err

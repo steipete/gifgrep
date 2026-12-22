@@ -14,12 +14,14 @@ func probeKittyGraphics(tty *os.File, timeout time.Duration) kittyProbeResult {
 		return kittyProbeUnknown
 	}
 
-	// Example from kitty docs:
-	// <ESC>_Gi=31,s=1,v=1,a=q,t=d,f=24;AAAA<ESC>\<ESC>[c
-	_, _ = tty.Write([]byte("\x1b_Gi=31,s=1,v=1,a=q,t=d,f=24;AAAA\x1b\\\x1b[c"))
-
+	// Some terminals reject deadlines. Reading from them can block startup indefinitely.
 	deadline := time.Now().Add(timeout)
-	_ = tty.SetReadDeadline(deadline)
+	if err := tty.SetDeadline(deadline); err != nil {
+		return kittyProbeUnknown
+	}
+	if _, err := tty.WriteString("\x1b_Gi=31,s=1,v=1,a=q,t=d,f=24;AAAA\x1b\\\x1b[c"); err != nil {
+		return kittyProbeUnknown
+	}
 
 	var buf [1024]byte
 	var acc []byte

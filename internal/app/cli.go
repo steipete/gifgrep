@@ -40,16 +40,34 @@ func (g Globals) toOptions() model.Options {
 	}
 }
 
-type SearchCmd struct {
+type SearchFlags struct {
 	CacheFlags `embed:""`
+	Source     string `help:"Source to search." enum:"auto,klipy,tenor,giphy" default:"auto"`
+	Max        int    `help:"Positive maximum number of results." name:"max" short:"m" default:"20"`
+}
 
-	Source   string `help:"Source to search." enum:"auto,klipy,tenor,giphy" default:"auto"`
-	Max      int    `help:"Max results to fetch." name:"max" short:"m" default:"20"`
-	JSON     bool   `help:"Emit JSON array of results."`
-	Number   bool   `help:"Prefix lines with 1-based index." short:"n"`
-	Download bool   `help:"Download results to ~/Downloads."`
-	Format   string `help:"Output format." enum:"auto,plain,tsv,md,url,comment,json" default:"auto"`
-	Thumbs   string `help:"Inline thumbnails (Kitty / iTerm2 / Sixel; TTY only)." enum:"auto,always,never" default:"auto"`
+func (f SearchFlags) searchOptions(g Globals) (model.Options, error) {
+	if f.Max <= 0 {
+		return model.Options{}, errors.New("--max must be positive")
+	}
+	cache, err := f.options()
+	if err != nil {
+		return model.Options{}, err
+	}
+	opts := g.toOptions()
+	opts.Source = f.Source
+	opts.Limit = f.Max
+	opts.Cache = cache
+	return opts, nil
+}
+
+type SearchCmd struct {
+	SearchFlags `embed:""`
+	JSON        bool   `help:"Emit JSON array of results."`
+	Number      bool   `help:"Prefix lines with 1-based index." short:"n"`
+	Download    bool   `help:"Download results to ~/Downloads."`
+	Format      string `help:"Output format." enum:"auto,plain,tsv,md,url,comment,json" default:"auto"`
+	Thumbs      string `help:"Inline thumbnails (Kitty / iTerm2 / Sixel; TTY only)." enum:"auto,always,never" default:"auto"`
 
 	Query []string `arg:"" name:"query" help:"Search query."`
 }
@@ -60,40 +78,28 @@ func (c *SearchCmd) Run(ctx *kong.Context, cli *CLI) error {
 		return errors.New("missing query")
 	}
 
-	opts := cli.Globals.toOptions()
-	opts.JSON = c.JSON
-	opts.Number = c.Number
-	opts.Limit = c.Max
-	opts.Source = c.Source
-	opts.Format = c.Format
-	opts.Thumbs = c.Thumbs
-	opts.Download = c.Download
-	cache, err := c.options()
+	opts, err := c.searchOptions(cli.Globals)
 	if err != nil {
 		return err
 	}
-	opts.Cache = cache
+	opts.JSON = c.JSON
+	opts.Number = c.Number
+	opts.Format = c.Format
+	opts.Thumbs = c.Thumbs
+	opts.Download = c.Download
 	return runSearch(ctx.Stdout, ctx.Stderr, opts, query)
 }
 
 type TUICmd struct {
-	CacheFlags `embed:""`
-
-	Source string `help:"Source to search." enum:"auto,klipy,tenor,giphy" default:"auto"`
-	Max    int    `help:"Max results to fetch." name:"max" short:"m" default:"20"`
-
-	Query []string `arg:"" optional:"" name:"query" help:"Initial query."`
+	SearchFlags `embed:""`
+	Query       []string `arg:"" optional:"" name:"query" help:"Initial query."`
 }
 
 func (c *TUICmd) Run(_ *kong.Context, cli *CLI) error {
-	opts := cli.Globals.toOptions()
-	opts.Limit = c.Max
-	opts.Source = c.Source
-	cache, err := c.options()
+	opts, err := c.searchOptions(cli.Globals)
 	if err != nil {
 		return err
 	}
-	opts.Cache = cache
 
 	query := strings.TrimSpace(strings.Join(c.Query, " "))
 	return tui.Run(opts, query)

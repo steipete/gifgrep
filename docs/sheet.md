@@ -22,6 +22,8 @@ gifgrep sheet cat.gif --frames 12 -o sheet.png --reveal
 
 ## Flags
 
+Omit `--output` to write `sheet.png`. An explicit blank path is rejected before reading the GIF.
+
 ```text
 --frames <N>          frames to sample (default 12)
 --cols <N>            columns; 0 = auto (default 0)

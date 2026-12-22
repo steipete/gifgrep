@@ -1,6 +1,10 @@
 package termcaps
 
-import "testing"
+import (
+	"os"
+	"testing"
+	"time"
+)
 
 func TestDetectInlineOverride(t *testing.T) {
 	getenv := func(k string) string {
@@ -113,5 +117,22 @@ func TestDetectInlineRobustProbeUnknownKeepsKitty(t *testing.T) {
 	got := detectInlineRobust(getenv, func() kittyProbeResult { return kittyProbeUnknown })
 	if got != InlineKitty {
 		t.Fatalf("expected kitty, got %v", got)
+	}
+}
+
+func TestProbeSkipsFilesWithoutDeadlines(t *testing.T) {
+	f, err := os.CreateTemp(t.TempDir(), "terminal")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = f.Close() }()
+	if err := f.SetDeadline(time.Now()); err == nil {
+		t.Skip("file supports deadlines")
+	}
+	if got := probeKittyGraphics(f, 5*time.Millisecond); got != kittyProbeUnknown {
+		t.Fatalf("unexpected probe result %v", got)
+	}
+	if info, err := f.Stat(); err != nil || info.Size() != 0 {
+		t.Fatal("sent terminal query without a bounded read")
 	}
 }

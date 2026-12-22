@@ -275,6 +275,7 @@ body:not(.home) .doc>h1:first-child{display:none}
 <span class="hl-cmd">gifgrep</span> sheet <span class="hl-url">https://example.com/cat.gif</span> <span class="hl-f">--frames</span> <span class="hl-n">9</span> <span class="hl-f">--cols</span> <span class="hl-n">3</span> <span class="hl-f">-o</span> - &gt; sheet.png
 <span class="hl-cmd">gifgrep</span> sheet <span class="hl-cmd">cat</span>.gif <span class="hl-f">--frames</span> <span class="hl-n">12</span> <span class="hl-f">-o</span> sheet.png <span class="hl-f">--reveal</span></code></pre>
 <h2 id="flags"><a class="anchor" href="#flags" aria-label="Anchor link">#</a>Flags</h2>
+<p>Omit <code>--output</code> to write <code>sheet.png</code>. An explicit blank path is rejected before reading the GIF.</p>
 <pre><code class="language-text">--frames &lt;N&gt;          frames to sample (default 12)
 --cols &lt;N&gt;            columns; 0 = auto (default 0)
 --padding &lt;px&gt;        pixels of padding between frames (default 2)
